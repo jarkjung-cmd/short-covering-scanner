@@ -1,0 +1,29 @@
+name: Reverse Split Scanner
+
+on:
+  schedule:
+    # 매일 미국 장 마감 후 실행 (UTC 21:30 = 미국 동부시간 오후 4:30, 서머타임 기준)
+    # 한국시간(KST) 기준으로는 다음날 오전 6:30
+    - cron: "30 21 * * 1-5"
+  workflow_dispatch: {}  # 수동 실행 버튼
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Python 설정
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 패키지 설치
+        run: pip install -r requirements.txt
+
+      - name: 스캐너 실행
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scanner.py
